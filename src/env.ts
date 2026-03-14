@@ -53,6 +53,8 @@ const envSchema = z.object({
   DEFAULT_MENU_CLEANUP_TIME: z.string().default('04:00'),
 
   DEFAULT_PUBLIC_RATE_LIMIT_SECONDS: z.coerce.number().min(0).max(3600).default(300),
+
+  DEFAULT_PUBLIC_COMMAND_MENU: z.enum(['on', 'off']).default('on'),
 });
 
 export const env = envSchema.parse(process.env);

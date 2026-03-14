@@ -35,6 +35,7 @@ const configValidators: Record<string, z.ZodTypeAny> = {
   menuExpirationHours: z.coerce.number().int().min(1).max(168),
   menuCleanupTime: timeSchema,
   publicRateLimitSeconds: z.coerce.number().int().min(0).max(3600),
+  publicCommandMenu: onOffSchema,
 };
 
 export type { ParsedConfig as Config };
@@ -60,6 +61,7 @@ const VALID_CONFIG_KEYS = [
   'menuExpirationHours',
   'menuCleanupTime',
   'publicRateLimitSeconds',
+  'publicCommandMenu',
 ] as const;
 
 type ConfigKey = (typeof VALID_CONFIG_KEYS)[number];

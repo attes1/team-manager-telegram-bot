@@ -7,7 +7,8 @@ import type { ParsedConfig } from '@/lib/schemas';
 import { languageSchema } from '@/lib/schemas';
 import { refreshScheduler } from '@/scheduler';
 import { updateConfig } from '@/services/config';
-import { commandDefinitions } from '../definitions';
+import { getPublicGroupIds } from '@/services/group';
+import { commandDefinitions, publicCommandDefinitions } from '../definitions';
 
 type UserConfigKey = keyof Translations['config']['keys'];
 
@@ -32,6 +33,7 @@ const USER_TO_DB_KEY: Record<UserConfigKey, keyof ParsedConfig> = {
   menu_expiration_hours: 'menuExpirationHours',
   menu_cleanup_time: 'menuCleanupTime',
   public_rate_limit: 'publicRateLimitSeconds',
+  public_command_menu: 'publicCommandMenu',
 };
 
 const SCHEDULER_KEYS: readonly UserConfigKey[] = [
@@ -111,6 +113,7 @@ const formatConfigDisplay = (i18n: Translations, config: ParsedConfig): string =
       'public_rate_limit',
       String(config.publicRateLimitSeconds),
     ),
+    formatConfigLine(labels.public_command_menu, 'public_command_menu', config.publicCommandMenu),
   ];
   return `${i18n.config.title}\n${lines.join('\n')}\n\n${i18n.config.usage}`;
 };
@@ -161,6 +164,24 @@ export const registerConfigCommand = (bot: Bot<BotContext>) => {
           await ctx.api.setMyCommands(commands, {
             scope: { type: 'chat', chat_id: ctx.chat.id },
           });
+        }
+        // Update public group command menus when setting changes
+        if (key === 'public_command_menu' || key === 'language') {
+          const lang = languageSchema
+            .catch('en')
+            .parse(key === 'language' ? value : config.language);
+          const menuValue = key === 'public_command_menu' ? value : config.publicCommandMenu;
+          const groupIds = await getPublicGroupIds(db);
+          const publicCommands = menuValue === 'on' ? publicCommandDefinitions[lang] : [];
+          for (const groupId of groupIds) {
+            try {
+              await ctx.api.setMyCommands(publicCommands, {
+                scope: { type: 'chat', chat_id: groupId },
+              });
+            } catch {
+              // Group may no longer be accessible
+            }
+          }
         }
         return ctx.reply(i18n.config.updated(key, value));
       } catch (err) {

@@ -1,9 +1,12 @@
 import type { Bot } from 'grammy';
 import type { BotContext } from '@/bot/context';
 import { adminCommand } from '@/bot/middleware';
-import { groupTypeSchema } from '@/lib/schemas';
+import { groupTypeSchema, languageSchema } from '@/lib/schemas';
 import { refreshScheduler } from '@/scheduler';
+import { getConfig } from '@/services/config';
 import { getGroup, registerGroup, setGroupType } from '@/services/group';
+import { getActiveSeason } from '@/services/season';
+import { commandDefinitions, publicCommandDefinitions } from '../definitions';
 
 export const registerGroupCommands = (bot: Bot<BotContext>) => {
   bot.command(
@@ -35,6 +38,30 @@ export const registerGroupCommands = (bot: Bot<BotContext>) => {
       const newType = result.data;
       await setGroupType(db, chatId, newType);
       await refreshScheduler();
+
+      // Update command menu for this group based on type
+      const season = await getActiveSeason(db);
+      if (season) {
+        const config = await getConfig(db, season.id);
+        const lang = languageSchema.catch('en').parse(config?.language);
+        try {
+          if (newType === 'team') {
+            await ctx.api.setMyCommands(commandDefinitions[lang], {
+              scope: { type: 'chat', chat_id: chatId },
+            });
+          } else if (config?.publicCommandMenu === 'on') {
+            await ctx.api.setMyCommands(publicCommandDefinitions[lang], {
+              scope: { type: 'chat', chat_id: chatId },
+            });
+          } else {
+            await ctx.api.setMyCommands([], {
+              scope: { type: 'chat', chat_id: chatId },
+            });
+          }
+        } catch {
+          // Group may not support command scope
+        }
+      }
 
       if (newType === 'team') {
         return ctx.reply(i18n.group.setTeam);

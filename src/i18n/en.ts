@@ -79,6 +79,7 @@ export const en: Translations = {
       menu_expiration_hours: 'Menu expiration (hours)',
       menu_cleanup_time: 'Menu cleanup time',
       public_rate_limit: 'Public group rate limit (seconds)',
+      public_command_menu: 'Command menu in public groups',
     },
     options: {
       language: 'fi, en',
@@ -101,6 +102,7 @@ export const en: Translations = {
       menu_expiration_hours: '1-168',
       menu_cleanup_time: 'HH:MM (e.g. 04:00)',
       public_rate_limit: '0-3600 (0 = disabled)',
+      public_command_menu: 'on, off',
     },
   },
   week: {

@@ -77,6 +77,7 @@ export interface Translations {
       menu_expiration_hours: string;
       menu_cleanup_time: string;
       public_rate_limit: string;
+      public_command_menu: string;
     };
     options: {
       language: string;
@@ -99,6 +100,7 @@ export interface Translations {
       menu_expiration_hours: string;
       menu_cleanup_time: string;
       public_rate_limit: string;
+      public_command_menu: string;
     };
   };
   week: {
@@ -357,6 +359,7 @@ export const fi: Translations = {
       menu_expiration_hours: 'Valikon vanheneminen (tuntia)',
       menu_cleanup_time: 'Valikon siivousaika',
       public_rate_limit: 'Julkisen ryhmän rajoitin (sekuntia)',
+      public_command_menu: 'Komentovalikko julkisissa ryhmissä',
     },
     options: {
       language: 'fi, en',
@@ -379,6 +382,7 @@ export const fi: Translations = {
       menu_expiration_hours: '1-168',
       menu_cleanup_time: 'HH:MM (esim. 04:00)',
       public_rate_limit: '0-3600 (0 = pois käytöstä)',
+      public_command_menu: 'on, off',
     },
   },
   week: {

@@ -6,11 +6,12 @@ import { languageSchema } from '../lib/schemas';
 import { lineupMenu } from '../menus/lineup';
 import { getConfig } from '../services/config';
 import { registerDmChat } from '../services/dm';
+import { getPublicGroupIds } from '../services/group';
 import { getInvitation, removeInvitation } from '../services/pending-invitations';
 import { addPlayerToRoster, getPlayerByTelegramId, isPlayerInRoster } from '../services/roster';
 import { getActiveSeason } from '../services/season';
 import { registerCommands } from './commands';
-import { commandDefinitions } from './commands/definitions';
+import { commandDefinitions, publicCommandDefinitions } from './commands/definitions';
 import type { BotContext } from './context';
 import { registerChatMemberHandlers } from './handlers/chat-member';
 import { registerReactionHandlers } from './handlers/reactions';
@@ -116,13 +117,27 @@ export const createBot = () => {
 export const setCommands = async (bot: Bot<BotContext>) => {
   const season = await getActiveSeason(db);
   let lang: 'en' | 'fi' = 'en';
+  let publicMenu = 'on';
 
   if (season) {
     const config = await getConfig(db, season.id);
     lang = languageSchema.catch('en').parse(config?.language);
+    publicMenu = config?.publicCommandMenu ?? 'on';
   }
 
   await bot.api.setMyCommands(commandDefinitions[lang]);
+
+  const groupIds = await getPublicGroupIds(db);
+  const publicCommands = publicMenu === 'on' ? publicCommandDefinitions[lang] : [];
+  for (const groupId of groupIds) {
+    try {
+      await bot.api.setMyCommands(publicCommands, {
+        scope: { type: 'chat', chat_id: groupId },
+      });
+    } catch {
+      // Group may no longer be accessible
+    }
+  }
 };
 
 export type { BotContext } from './context';

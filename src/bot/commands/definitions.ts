@@ -47,7 +47,24 @@ const commandsFi: BotCommand[] = [
   { command: 'demote', description: 'Alenna kapteeni pelaajaksi (admin)' },
 ];
 
+const publicCommandsEn: BotCommand[] = [
+  { command: 'help', description: 'Show available commands' },
+  { command: 'roster', description: 'View team roster' },
+  { command: 'nextmatch', description: 'View next match info' },
+];
+
+const publicCommandsFi: BotCommand[] = [
+  { command: 'help', description: 'Näytä käytettävissä olevat komennot' },
+  { command: 'roster', description: 'Näytä joukkueen rosteri' },
+  { command: 'nextmatch', description: 'Näytä seuraavan matsin tiedot' },
+];
+
 export const commandDefinitions: Record<Language, BotCommand[]> = {
   en: commandsEn,
   fi: commandsFi,
+};
+
+export const publicCommandDefinitions: Record<Language, BotCommand[]> = {
+  en: publicCommandsEn,
+  fi: publicCommandsFi,
 };
