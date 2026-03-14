@@ -3,7 +3,7 @@ import type { BotContext } from '@/bot/context';
 import { db } from '@/db';
 import { getTranslations } from '@/i18n';
 import { formatPlayerList, formatPlayerName } from '@/lib/format';
-import { getCurrentWeek } from '@/lib/temporal';
+import { getCurrentWeek, getTodayDay } from '@/lib/temporal';
 import { getConfig } from '@/services/config';
 import { getLineup, getMatchInfo } from '@/services/match';
 import { getActiveSeason } from '@/services/season';
@@ -35,6 +35,12 @@ export const sendMatchDayReminder = async (bot: Bot<BotContext>, chatId: number)
   const matchInfo = await getMatchInfo(db, { seasonId: season.id, weekNumber: week, year });
   const matchDay = matchInfo?.matchDay ?? config.matchDay;
   const matchTime = matchInfo?.matchTime ?? config.matchTime;
+
+  const today = getTodayDay();
+  if (today !== matchDay) {
+    console.log(`Match day reminder: Today is ${today}, match day is ${matchDay}, skipping`);
+    return;
+  }
 
   const dayName = i18n.poll.days[matchDay as keyof typeof i18n.poll.days] ?? matchDay;
 

@@ -84,13 +84,11 @@ const initScheduler = async (bot: Bot<BotContext>): Promise<void> => {
     );
   }
 
-  // Match day reminder
+  // Match day reminder (runs daily, handler checks if today is match day)
   if (config.matchDayReminderMode !== 'off') {
-    const matchDayCron = buildCronExpression(config.matchDay, config.matchDayReminderTime);
+    const matchDayCron = buildDailyCronExpression(config.matchDayReminderTime);
     tasks.push(scheduleTask('match-day', matchDayCron, () => sendMatchDayReminder(bot, chatId)));
-    console.log(
-      `Scheduler: Match day reminder scheduled for ${config.matchDay} at ${config.matchDayReminderTime}`,
-    );
+    console.log(`Scheduler: Match day reminder scheduled daily at ${config.matchDayReminderTime}`);
   }
 
   // Menu cleanup (daily)

@@ -1,8 +1,8 @@
 import { createMockBot, createTestDb } from '@tests/helpers';
 import { mockDb } from '@tests/setup';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { sendMatchDayReminder } from '@/scheduler/match-day';
-import { setLineup } from '@/services/match';
+import { setLineup, setMatchTime } from '@/services/match';
 import { addPlayerToRoster } from '@/services/roster';
 import { setWeekType } from '@/services/week';
 
@@ -52,7 +52,37 @@ describe('sendMatchDayReminder', () => {
     expect(calls).toHaveLength(0);
   });
 
+  test('skips when not match day', async () => {
+    // Pinned time is Wed Jan 8, default match day is Sun
+    await setupSeason();
+
+    const { bot, calls } = createMockBot();
+    await sendMatchDayReminder(bot, CHAT_ID);
+    expect(calls).toHaveLength(0);
+  });
+
+  test('sends when custom match day matches today', async () => {
+    // Pinned time is Wed Jan 8 (week 2)
+    const season = await setupSeason();
+    await setMatchTime(mockDb.db, {
+      seasonId: season.id,
+      weekNumber: 2,
+      year: 2025,
+      matchDay: 'wed',
+      matchTime: '21:00',
+    });
+
+    const { bot, calls } = createMockBot();
+    await sendMatchDayReminder(bot, CHAT_ID);
+
+    expect(calls).toHaveLength(1);
+    const text = calls[0].payload.text as string;
+    expect(text).toContain('Match today');
+    expect(text).toContain('21:00');
+  });
+
   test('sends reminder with no lineup warning', async () => {
+    vi.setSystemTime(new Date('2025-01-12T09:00:00')); // Sunday, week 2
     await setupSeason();
 
     const { bot, calls } = createMockBot();
@@ -65,6 +95,7 @@ describe('sendMatchDayReminder', () => {
   });
 
   test('sends reminder with lineup', async () => {
+    vi.setSystemTime(new Date('2025-01-12T09:00:00')); // Sunday, week 2
     const season = await setupSeason();
 
     const player = await addPlayerToRoster(mockDb.db, {
@@ -92,6 +123,7 @@ describe('sendMatchDayReminder', () => {
   });
 
   test('uses ping mode for lineup mentions', async () => {
+    vi.setSystemTime(new Date('2025-01-12T09:00:00')); // Sunday, week 2
     const season = await mockDb.db
       .insertInto('seasons')
       .values({ name: 'Test Season' })
@@ -126,6 +158,7 @@ describe('sendMatchDayReminder', () => {
   });
 
   test('uses default match day/time from config', async () => {
+    vi.setSystemTime(new Date('2025-01-12T09:00:00')); // Sunday, week 2
     await setupSeason();
 
     const { bot, calls } = createMockBot();
