@@ -78,6 +78,7 @@ export const en: Translations = {
       public_commands_mode: 'Commands in public groups',
       menu_expiration_hours: 'Menu expiration (hours)',
       menu_cleanup_time: 'Menu cleanup time',
+      public_rate_limit: 'Public group rate limit (seconds)',
     },
     options: {
       language: 'fi, en',
@@ -99,6 +100,7 @@ export const en: Translations = {
       public_commands_mode: 'all, admins',
       menu_expiration_hours: '1-168',
       menu_cleanup_time: 'HH:MM (e.g. 04:00)',
+      public_rate_limit: '0-3600 (0 = disabled)',
     },
   },
   week: {

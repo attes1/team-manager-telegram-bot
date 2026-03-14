@@ -34,6 +34,7 @@ const configValidators: Record<string, z.ZodTypeAny> = {
   publicCommandsMode: publicCommandsModeSchema,
   menuExpirationHours: z.coerce.number().int().min(1).max(168),
   menuCleanupTime: timeSchema,
+  publicRateLimitSeconds: z.coerce.number().int().min(0).max(3600),
 };
 
 export type { ParsedConfig as Config };
@@ -58,6 +59,7 @@ const VALID_CONFIG_KEYS = [
   'publicCommandsMode',
   'menuExpirationHours',
   'menuCleanupTime',
+  'publicRateLimitSeconds',
 ] as const;
 
 type ConfigKey = (typeof VALID_CONFIG_KEYS)[number];
@@ -97,7 +99,11 @@ export const updateConfig = async (
     validator.parse(value);
   }
 
-  const numericKeys: ReadonlyArray<string> = ['lineupSize', 'menuExpirationHours'];
+  const numericKeys: ReadonlyArray<string> = [
+    'lineupSize',
+    'menuExpirationHours',
+    'publicRateLimitSeconds',
+  ];
   const updateValue: string | number = numericKeys.includes(key) ? Number(value) : value;
 
   const result = await db

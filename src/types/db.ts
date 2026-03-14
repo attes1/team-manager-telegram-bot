@@ -38,6 +38,7 @@ export interface ConfigTable {
   publicCommandsMode: Generated<string>;
   menuExpirationHours: Generated<number>;
   menuCleanupTime: Generated<string>;
+  publicRateLimitSeconds: Generated<number>;
 }
 
 export interface PlayersTable {

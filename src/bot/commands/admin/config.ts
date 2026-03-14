@@ -31,6 +31,7 @@ const USER_TO_DB_KEY: Record<UserConfigKey, keyof ParsedConfig> = {
   public_commands_mode: 'publicCommandsMode',
   menu_expiration_hours: 'menuExpirationHours',
   menu_cleanup_time: 'menuCleanupTime',
+  public_rate_limit: 'publicRateLimitSeconds',
 };
 
 const SCHEDULER_KEYS: readonly UserConfigKey[] = [
@@ -105,6 +106,11 @@ const formatConfigDisplay = (i18n: Translations, config: ParsedConfig): string =
       String(config.menuExpirationHours),
     ),
     formatConfigLine(labels.menu_cleanup_time, 'menu_cleanup_time', config.menuCleanupTime),
+    formatConfigLine(
+      labels.public_rate_limit,
+      'public_rate_limit',
+      String(config.publicRateLimitSeconds),
+    ),
   ];
   return `${i18n.config.title}\n${lines.join('\n')}\n\n${i18n.config.usage}`;
 };

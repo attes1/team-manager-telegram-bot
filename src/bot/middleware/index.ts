@@ -8,6 +8,7 @@ export {
   isSeasonContext,
 } from './guards';
 export { publicCommandsRestriction } from './public-commands';
+export { publicRateLimit } from './rate-limit';
 export {
   adminCommand,
   adminSeasonCommand,

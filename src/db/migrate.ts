@@ -25,6 +25,7 @@ export const runMigrations = async () => {
     '010_groups': await import('./migrations/010_groups'),
     '011_public_commands_mode': await import('./migrations/011_public_commands_mode'),
     '012_player_dm_chats': await import('./migrations/012_player_dm_chats'),
+    '013_public_rate_limit': await import('./migrations/013_public_rate_limit'),
   };
 
   const migrator = new Migrator({

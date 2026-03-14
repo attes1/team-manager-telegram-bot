@@ -76,6 +76,9 @@ DEFAULT_PUBLIC_COMMANDS_MODE=admins
 # Menu lifecycle
 DEFAULT_MENU_EXPIRATION_HOURS=24
 DEFAULT_MENU_CLEANUP_TIME=04:00
+
+# Rate limiting in public groups (seconds, 0 = disabled, max 3600)
+DEFAULT_PUBLIC_RATE_LIMIT_SECONDS=300
 ```
 
 4. Run database migrations:
@@ -208,6 +211,7 @@ Use `/config` to view all settings. Available options:
 | `public_commands_mode` | Who can use commands in public groups (all/admins) | `all` |
 | `menu_expiration_hours` | Hours before menus are cleaned up (1-168) | `24` |
 | `menu_cleanup_time` | Time to run daily menu cleanup | `04:00` |
+| `public_rate_limit` | Rate limit for public group commands (seconds, 0 = disabled) | `300` |
 
 **Week Change Logic**: After the week change (default: Sunday 10:00), polls and scheduling automatically target the next week. This ensures that when you send the Sunday poll, it asks about next week's availability (for the upcoming match), not the current week.
 

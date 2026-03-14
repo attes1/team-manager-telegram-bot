@@ -177,6 +177,7 @@ export const configSchema = z.object({
   publicCommandsMode: publicCommandsModeSchema.catch('all'),
   menuExpirationHours: z.number().int().min(1).max(168).catch(24),
   menuCleanupTime: timeSchema.catch('04:00'),
+  publicRateLimitSeconds: z.number().int().min(0).max(3600).catch(300),
 });
 
 export type ParsedConfig = z.infer<typeof configSchema>;

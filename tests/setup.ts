@@ -29,6 +29,7 @@ export const mockEnv = {
     DEFAULT_LINEUP_SIZE: 5,
     DEFAULT_MATCH_DAY_REMINDER_MODE: 'quiet' as const,
     DEFAULT_MATCH_DAY_REMINDER_TIME: '18:00',
+    DEFAULT_PUBLIC_RATE_LIMIT_SECONDS: 300,
   },
 };
 

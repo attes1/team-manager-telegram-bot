@@ -14,7 +14,7 @@ import { commandDefinitions } from './commands/definitions';
 import type { BotContext } from './context';
 import { registerChatMemberHandlers } from './handlers/chat-member';
 import { registerReactionHandlers } from './handlers/reactions';
-import { contextMiddleware, publicCommandsRestriction } from './middleware';
+import { contextMiddleware, publicCommandsRestriction, publicRateLimit } from './middleware';
 
 const handleInviteDeepLink = async (
   ctx: BotContext,
@@ -74,6 +74,7 @@ export const createBot = () => {
 
   bot.use(contextMiddleware);
   bot.use(publicCommandsRestriction);
+  bot.use(publicRateLimit);
   bot.use(lineupMenu);
 
   bot.command('start', async (ctx) => {

@@ -726,6 +726,7 @@ describe('getMatchTargetWeek', () => {
     publicCommandsMode: 'all' as const,
     menuExpirationHours: 24,
     menuCleanupTime: '04:00',
+    publicRateLimitSeconds: 300,
   };
 
   const schedulingWeek = { week: 3, year: 2025 };
