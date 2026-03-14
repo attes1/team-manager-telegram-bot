@@ -273,7 +273,7 @@ describe('/avail command', () => {
     expect(calls[0].payload.text).not.toContain('playerone');
   });
 
-  test('rejects past week', async () => {
+  test('accepts past week', async () => {
     vi.setSystemTime(new Date('2025-06-15T10:00:00')); // Week 24
 
     const { bot, calls } = createTestBot();
@@ -302,7 +302,8 @@ describe('/avail command', () => {
 
     expect(calls).toHaveLength(1);
     expect(calls[0].method).toBe('sendMessage');
-    expect(calls[0].payload.text).toContain('must be');
+    expect(calls[0].payload.text).toContain('No responses');
+    expect(calls[0].payload.text).not.toContain('must be');
   });
 
   test('accepts week with year format', async () => {

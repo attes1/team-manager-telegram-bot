@@ -141,7 +141,7 @@ const showWeekAvailability = async (
 type ParsedArgs =
   | { type: 'week'; filter: AvailFilter; week: number; year: number }
   | { type: 'day'; filter: AvailFilter; day: Day; week: number; year: number }
-  | { type: 'error'; error: 'invalid' | 'past' };
+  | { type: 'error'; error: 'invalid' };
 
 const parseAvailArgs = (
   args: string,
@@ -164,7 +164,7 @@ const parseAvailArgs = (
     } else {
       const parsed = parseDayOrWeekInput(part, {
         defaultWeek: schedulingWeek,
-        allowPast: false,
+        allowPast: true,
         schedulingWeek,
       });
 
@@ -174,8 +174,6 @@ const parseAvailArgs = (
         if (parsed.type === 'day') {
           day = parsed.day;
         }
-      } else if (parsed.error === 'past') {
-        return { type: 'error', error: 'past' };
       }
     }
   }
@@ -209,9 +207,6 @@ export const registerAvailCommand = (bot: Bot<BotContext>) => {
       const parsed = parseAvailArgs(args, schedulingWeek);
 
       if (parsed.type === 'error') {
-        if (parsed.error === 'past') {
-          return ctx.reply(i18n.avail.weekInPast(schedulingWeek.week));
-        }
         return ctx.reply(i18n.avail.invalidWeek);
       }
 
