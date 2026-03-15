@@ -27,19 +27,18 @@ export const registerChatMemberHandlers = (bot: Bot<BotContext>) => {
         await registerGroup(db, telegramId, title);
         console.log(`Bot added to group: ${title} (${telegramId})`);
 
-        // Set public command menu for the new group
+        // Set command menu for the new public group
         const season = await getActiveSeason(db);
         if (season) {
           const config = await getConfig(db, season.id);
-          if (config?.publicCommandMenu === 'on') {
-            const lang = languageSchema.catch('en').parse(config.language);
-            try {
-              await ctx.api.setMyCommands(publicCommandDefinitions[lang], {
-                scope: { type: 'chat', chat_id: telegramId },
-              });
-            } catch {
-              // Group may not support command scope
-            }
+          const lang = languageSchema.catch('en').parse(config?.language);
+          const commands = config?.publicCommandMenu === 'on' ? publicCommandDefinitions[lang] : [];
+          try {
+            await ctx.api.setMyCommands(commands, {
+              scope: { type: 'chat', chat_id: telegramId },
+            });
+          } catch {
+            // Group may not support command scope
           }
         }
       }
