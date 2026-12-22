@@ -9,3 +9,5 @@ services:
       - ./data:/app/data
     environment:
       - TZ=Europe/Helsinki
+      # Only the deployed bot reports errors to Sentry
+      - SENTRY_ENVIRONMENT=

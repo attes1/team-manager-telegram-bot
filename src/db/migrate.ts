@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/node';
 import Database from 'better-sqlite3';
 import { Kysely, type Migration, Migrator, SqliteDialect } from 'kysely';
 
@@ -52,6 +53,7 @@ export const runMigrations = async () => {
 
   if (error) {
     console.error('Migration failed:', error);
+    await Sentry.flush(2000);
     process.exit(1);
   }
 

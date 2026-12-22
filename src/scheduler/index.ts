@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/node';
 import type { Bot } from 'grammy';
 import cron, { type ScheduledTask as CronTask } from 'node-cron';
 import { db } from '@/db';
@@ -32,13 +33,24 @@ const scheduleTask = (
   cronExpression: string,
   handler: () => Promise<void>,
 ): ScheduledTask => {
+  // Failures since the task last worked. Sentry hears of each once, not on every run.
+  const reported = new Set<string>();
+
   const task = cron.schedule(
     cronExpression,
     async () => {
       try {
         await handler();
+        reported.clear();
       } catch (error) {
-        console.error(`Scheduler error [${name}]:`, error);
+        const failure = String(error).replaceAll(/\d+/g, '');
+        Sentry.withScope((scope) => {
+          if (reported.has(failure)) {
+            scope.addEventProcessor(() => null);
+          }
+          console.error(`Scheduler error [${name}]:`, error);
+        });
+        reported.add(failure);
       }
     },
     { timezone: env.TZ },

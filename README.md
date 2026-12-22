@@ -236,6 +236,16 @@ Set `DEV_MODE=true` in your `.env` file to enable development features:
 
 These commands are hidden from `/help` when not in development mode.
 
+## Error Reporting
+
+The Docker image sends unexpected errors to Sentry, organization `blue-raven-oy` (EU), project
+`team-manager-telegram-bot`: each `console.error` that is given an error, and whatever crashes the process. Only the
+`Dockerfile` loads `src/sentry.ts` and turns it on with `SENTRY_ENVIRONMENT`. To run your own copy of the image, set
+that to empty, as `docker-compose.yml` does.
+
+`src/sentry.ts` keeps the bot token and Telegram's names, ids and messages out. Read a real event's payload after
+changing it.
+
 ## Project Structure
 
 ```

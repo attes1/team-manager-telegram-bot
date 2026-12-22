@@ -13,5 +13,7 @@ COPY tsconfig.json ./
 RUN mkdir -p /app/data
 
 ENV NODE_ENV=production
+# Turns on error reporting; errors are filed under this name
+ENV SENTRY_ENVIRONMENT=production
 
-CMD ["node", "--import", "tsx", "src/index.ts"]
+CMD ["node", "--import", "tsx", "--import", "./src/sentry.ts", "src/index.ts"]
