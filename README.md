@@ -246,6 +246,20 @@ that to empty, as `docker-compose.yml` does.
 `src/sentry.ts` keeps the bot token and Telegram's names, ids and messages out. Read a real event's payload after
 changing it.
 
+## Backups
+
+Every night at 02:00 UTC the bot puts a checked, gzipped copy of its database in the Railway project's private
+`backups` bucket, as `db/<time>.sqlite.gz`. A rule on the bucket deletes copies after 30 days. The `BACKUP_*` variables
+refer to the bucket's own, and without them no copies are made. A failed copy is logged as an error.
+
+To restore a copy:
+
+1. Download it from the bucket's Files tab in Railway, and `gunzip` it.
+2. Upload it beside the current database:
+   `railway volume files --volume team-manager-telegram-bot-volume upload <file> /restored-<date>.db`
+3. Set `DB_PATH` on the service to `./data/restored-<date>.db`. Railway restarts the bot with it, and the old file stays
+   where it was.
+
 ## Project Structure
 
 ```

@@ -1,7 +1,8 @@
 import * as Sentry from '@sentry/node';
 import type { Bot } from 'grammy';
 import cron, { type ScheduledTask as CronTask } from 'node-cron';
-import { db } from '@/db';
+import { db, sqlite } from '@/db';
+import { backUp, bucketFromEnv } from '@/db/backup';
 import { env } from '@/env';
 import { sendMatchDayReminder } from '@/scheduler/match-day';
 import { cleanupExpiredMenus } from '@/scheduler/menu-cleanup';
@@ -32,6 +33,7 @@ const scheduleTask = (
   name: string,
   cronExpression: string,
   handler: () => Promise<void>,
+  timezone = env.TZ,
 ): ScheduledTask => {
   // Failures since the task last worked. Sentry hears of each once, not on every run.
   const reported = new Set<string>();
@@ -53,7 +55,7 @@ const scheduleTask = (
         reported.add(failure);
       }
     },
-    { timezone: env.TZ },
+    { timezone },
   );
 
   return { name, task };
@@ -179,6 +181,25 @@ export const rescheduleTaskInMinutes = (taskType: TaskType, minutes: number): bo
 
   console.log(`Scheduler: ${taskType} rescheduled to run at ${now.toLocaleTimeString()}`);
   return true;
+};
+
+// Kept out of `tasks`, which a changed setting stops and rebuilds, and which are empty between seasons.
+export const scheduleBackup = (): ScheduledTask | undefined => {
+  if (!process.env.BACKUP_BUCKET) {
+    console.log('Scheduler: No backup bucket, backups are off');
+    return undefined;
+  }
+  const saveCopy = async () => {
+    // Read here, so that a mistake in the variables fails the backup and not the bot's start
+    const bucket = bucketFromEnv();
+    if (!bucket) {
+      throw new Error('Some of the BACKUP_* variables are missing');
+    }
+    const { key, bytes } = await backUp(sqlite, bucket);
+    console.log(`Backup: saved ${key} (${bytes} bytes)`);
+  };
+  console.log('Scheduler: Backup scheduled daily at 02:00 UTC');
+  return scheduleTask('backup', '0 2 * * *', saveCopy, 'UTC');
 };
 
 export const startScheduler = async (bot: Bot<BotContext>): Promise<void> => {

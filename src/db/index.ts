@@ -3,8 +3,10 @@ import { CamelCasePlugin, Kysely, SqliteDialect } from 'kysely';
 import { env } from '../env';
 import type { DB } from '../types/db';
 
+export const sqlite = new Database(env.DB_PATH);
+
 const dialect = new SqliteDialect({
-  database: new Database(env.DB_PATH),
+  database: sqlite,
 });
 
 export const db = new Kysely<DB>({

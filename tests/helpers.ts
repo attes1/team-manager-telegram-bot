@@ -11,10 +11,10 @@ import type { DB } from '@/types/db';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const createTestDb = async (): Promise<Kysely<DB>> => {
+export const createTestDb = async (database = new Database(':memory:')): Promise<Kysely<DB>> => {
   const db = new Kysely<DB>({
     dialect: new SqliteDialect({
-      database: new Database(':memory:'),
+      database,
     }),
     plugins: [new CamelCasePlugin()],
   });

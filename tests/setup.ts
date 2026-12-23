@@ -1,3 +1,4 @@
+import Database from 'better-sqlite3';
 import type { Kysely } from 'kysely';
 import { beforeEach, vi } from 'vitest';
 import type { DB } from '@/types/db';
@@ -10,12 +11,14 @@ import type { DB } from '@/types/db';
 // Mock for @/db - tests should set mockDb.db in beforeEach
 export const mockDb = {
   db: null as unknown as Kysely<DB>,
+  sqlite: new Database(':memory:'),
 };
 
 // Default env values - tests can override specific properties
 export const mockEnv = {
   env: {
     ADMIN_IDS: [123456],
+    TZ: 'Europe/Helsinki',
     DEFAULT_LANGUAGE: 'en' as const,
     DEFAULT_POLL_DAY: 'sun',
     DEFAULT_POLL_TIME: '10:00',
