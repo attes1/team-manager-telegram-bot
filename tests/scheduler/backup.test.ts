@@ -12,9 +12,8 @@ const startBeforeTwo = async (endpoint: string) => {
   vi.stubEnv('BACKUP_ACCESS_KEY_ID', 'key-id');
   vi.stubEnv('BACKUP_SECRET_ACCESS_KEY', 'secret');
   mockDb.db = await createTestDb(mockDb.sqlite);
-  const backup = scheduleBackup();
+  scheduleBackup();
   await startScheduler(createMockBot(1).bot);
-  return backup;
 };
 
 beforeEach(() => {
@@ -42,14 +41,6 @@ test('backs the database up once a night at 02:00 UTC, also after the scheduler 
   expect(uploads).toEqual([
     expect.stringMatching(/^https:\/\/backups\.storage\.test\/db\/2025-01-08T02-00-/),
   ]);
-});
-
-test('leaves nothing to wait for once it is stopped', async () => {
-  const backup = await startBeforeTwo('https://storage.test');
-  expect(vi.getTimerCount()).toBe(1);
-
-  backup?.task.stop();
-  expect(vi.getTimerCount()).toBe(0);
 });
 
 test.each([

@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/node';
 import { createBot, setCommands } from './bot/index';
 import { runMigrations } from './db/migrate';
 import { scheduleBackup, startScheduler } from './scheduler';
@@ -6,10 +7,10 @@ const main = async () => {
   await runMigrations();
 
   const bot = createBot();
-  const backup = scheduleBackup();
+  scheduleBackup();
 
   console.log('Starting bot...');
-  const polling = bot.start({
+  await bot.start({
     // Enable reaction updates (not included by default)
     allowed_updates: ['message', 'edited_message', 'callback_query', 'message_reaction'],
     onStart: async (botInfo) => {
@@ -19,8 +20,11 @@ const main = async () => {
       await startScheduler(bot);
     },
   });
-  // The backup's timer would keep the process up without a working bot
-  await polling.finally(() => backup?.task.stop());
 };
 
-main().catch(console.error);
+main().catch(async (error) => {
+  console.error(error);
+  await Sentry.flush(2000);
+  // Railway restarts the bot only after a failure, and scheduled tasks would keep the process up
+  process.exit(1);
+});

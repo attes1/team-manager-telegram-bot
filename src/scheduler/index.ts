@@ -184,10 +184,10 @@ export const rescheduleTaskInMinutes = (taskType: TaskType, minutes: number): bo
 };
 
 // Kept out of `tasks`, which a changed setting stops and rebuilds, and which are empty between seasons.
-export const scheduleBackup = (): ScheduledTask | undefined => {
+export const scheduleBackup = (): void => {
   if (!process.env.BACKUP_BUCKET) {
     console.log('Scheduler: No backup bucket, backups are off');
-    return undefined;
+    return;
   }
   const saveCopy = async () => {
     // Read here, so that a mistake in the variables fails the backup and not the bot's start
@@ -198,8 +198,8 @@ export const scheduleBackup = (): ScheduledTask | undefined => {
     const { key, bytes } = await backUp(sqlite, bucket);
     console.log(`Backup: saved ${key} (${bytes} bytes)`);
   };
+  scheduleTask('backup', '0 2 * * *', saveCopy, 'UTC');
   console.log('Scheduler: Backup scheduled daily at 02:00 UTC');
-  return scheduleTask('backup', '0 2 * * *', saveCopy, 'UTC');
 };
 
 export const startScheduler = async (bot: Bot<BotContext>): Promise<void> => {
