@@ -35,7 +35,8 @@ function spots(count: number) {
   const db = new Database(join(folder(), 'app.db'));
   db.exec('CREATE TABLE spots (id INTEGER PRIMARY KEY, notes TEXT)');
   const insert = db.prepare('INSERT INTO spots (notes) VALUES (?)');
-  Array.from({ length: count }, (_, i) => insert.run(`spot ${i}`));
+  // One transaction, as each would otherwise wait for the disk
+  db.transaction(() => Array.from({ length: count }, (_, i) => insert.run(`spot ${i}`)))();
   return db;
 }
 
