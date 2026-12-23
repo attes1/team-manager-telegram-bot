@@ -14,6 +14,7 @@ const TOKEN = '7123456789:AAF-abcdefghijklmnopqrstuvwxyz_12345';
 const USER_ID = 5512345678;
 const CHAT_ID = -1001234567890;
 const TEXT = 'Terve Matti';
+const NAME = 'Matti';
 
 const update = {
   update_id: 1,
@@ -142,6 +143,41 @@ test('sends an unreadable reply without the text it quotes', async () => {
     },
   ]);
   expect(sent.join()).not.toMatch(/bot7|rst_name/);
+});
+
+test.each([
+  `chat at ${CHAT_ID} failed`,
+  `what https://api.telegram.org/bot${TOKEN}/sendMessage`,
+  `at "${NAME}" is bad`,
+  `    at "${NAME}" is bad`,
+  `    at ${NAME} (${USER_ID})`,
+])("leaves a message's second line out of the calls: %s", async (line) => {
+  const [plain, ...split] = ['Refused', `Refused\n${line}`].map(
+    (message) => new Error('Failed', { cause: new Error(message) }),
+  );
+  console.error(plain);
+  const expected = (await sentErrors()).map(({ stacktrace }) => stacktrace);
+  sent.length = 0;
+
+  console.error(...split);
+
+  expect((await sentErrors()).map(({ stacktrace }) => stacktrace)).toEqual(expected);
+});
+
+test("keeps an error's real calls as they are, after a message that holds a whole stack", async () => {
+  const calls = `
+    at node:internal/deps/undici/undici:15503:13
+    at Array.map (<anonymous>)
+    at async Promise.all (index 0)
+    at new Foo (file:///app/src/foo.ts:1:2)
+    at async Foo.bar [as baz] (/app/node_modules/.pnpm/a@1.0.0/node_modules/a/b.js:100000:7)`;
+  const stack = `Error: Refused${'\n    at old (/app/src/old.ts:1:1)'.repeat(60)}${calls}`;
+
+  console.error(Object.assign(new Error('Refused'), { stack }));
+
+  const [error] = await sentErrors();
+  expect(error.stacktrace?.frames).toHaveLength(50);
+  expect(error.stacktrace?.frames?.slice(0, 5)).toEqual(Sentry.defaultStackParser(calls, 1));
 });
 
 test('sends neither a player who blocked the bot nor a line without an error', async () => {

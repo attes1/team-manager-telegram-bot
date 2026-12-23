@@ -12,11 +12,24 @@ const scrub = (text: string) =>
     .replaceAll(/\d+:[\w-]{30,}/g, '[token]')
     .replaceAll(/-?\d{5,}/g, '[id]');
 
+// A stack repeats its error's message, and Sentry takes any line of it that holds "at " for a call.
+// So only what looks like a call and its position is passed on, 50 at most, and the real ones come
+// last. Sentry skips the first line.
+const CALL = /^ {4}(at [^"']+?)((?::\d{1,6}:\d{1,6}|<anonymous>|index \d+)\)?)$/;
+const parseCalls: typeof Sentry.defaultStackParser = (stack, ...rest) => {
+  const calls = stack.split('\n').flatMap((line) => {
+    const [, call, position] = line.match(CALL) ?? [];
+    return call ? [`${scrub(call)}${position}`] : [];
+  });
+  return Sentry.defaultStackParser(['', ...calls.slice(-50)].join('\n'), ...rest);
+};
+
 // Reads process.env itself, so that Sentry is up before env.ts can reject a variable.
 export const sentryOptions: Sentry.NodeOptions = {
   dsn: 'https://a5bb9eeac4356260e9ceecfc5421b264@o4512647186612224.ingest.de.sentry.io/4512647195459664',
   environment: process.env.SENTRY_ENVIRONMENT,
   release: process.env.RAILWAY_GIT_COMMIT_SHA,
+  stackParser: parseCalls,
   // Expected: poll.ts then stops writing to that player.
   ignoreErrors: ['bot was blocked by the user'],
   // Rewrites libraries as they load, for tracing.
